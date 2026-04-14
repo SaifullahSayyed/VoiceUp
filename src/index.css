@@ -34,6 +34,30 @@
 }
 
 @layer utilities {
+  .bg-mesh {
+    background: linear-gradient(-45deg, #eff6ff, #dbeafe, #e0e7ff, #ffffff);
+    background-size: 400% 400%;
+    animation: meshGradient 15s ease infinite;
+  }
+  .bg-mesh-911 {
+    background: linear-gradient(-45deg, #fef2f2, #fee2e2, #ffedd5, #ffffff);
+    background-size: 400% 400%;
+    animation: meshGradient 10s ease infinite;
+  }
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+  }
+  .glass-panel-heavy {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.08);
+  }
   .animate-pulse-ring {
     animation: pulse-ring 1s infinite;
   }
@@ -50,6 +74,12 @@
     align-items: center;
     justify-content: center;
   }
+}
+
+@keyframes meshGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @keyframes pulse-ring {

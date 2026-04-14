@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { Settings } from 'lucide-react';
 import HomeScreen from './components/HomeScreen';
 import TranslatorScreen from './components/TranslatorScreen';
 import PhraseBoard from './components/PhraseBoard';
@@ -39,44 +41,49 @@ export default function App() {
 
   const goBack = () => setView('home');
 
+  const is911 = view === 'translator' && mode === '911';
+  const bgClass = is911 ? 'bg-mesh-911' : 'bg-mesh';
+
   return (
-    <div className="max-w-lg mx-auto min-h-screen relative">
+    <div className={`min-h-screen w-full transition-colors duration-1000 ${bgClass}`}>
+      <div className="max-w-lg mx-auto min-h-screen relative overflow-hidden bg-white/30 backdrop-blur-md shadow-2xl border-x border-white/40">
       {/* Settings gear — always visible except on settings screen */}
-      {view !== 'settings' && (
-        <button
-          id="settings-btn"
-          onClick={() => navigate('settings')}
-          className="fixed top-4 right-4 z-40 w-10 h-10 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-full shadow-md flex items-center justify-center text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-          aria-label="Settings"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
-      )}
+      <AnimatePresence>
+        {view !== 'settings' && (
+          <button
+            id="settings-btn"
+            onClick={() => navigate('settings')}
+            className="fixed top-4 right-4 z-40 w-12 h-12 glass-panel rounded-full shadow-md flex items-center justify-center text-gray-700 hover:text-gray-900 transition-all hover:scale-105 active:scale-95"
+            aria-label="Settings"
+          >
+            <Settings className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2} />
+          </button>
+        )}
+      </AnimatePresence>
 
       {/* View Router */}
-      {view === 'home' && (
-        <HomeScreen onNavigate={navigate} />
-      )}
+      <AnimatePresence mode="wait">
+        {view === 'home' && (
+          <HomeScreen key="home" onNavigate={navigate} />
+        )}
 
-      {view === 'translator' && (
-        <TranslatorScreen mode={mode} langCode={langCode} onBack={goBack} />
-      )}
+        {view === 'translator' && (
+          <TranslatorScreen key="translator" mode={mode} langCode={langCode} onBack={goBack} />
+        )}
 
-      {view === 'phrases' && (
-        <PhraseBoard langCode={langCode} mode={mode} onBack={goBack} />
-      )}
+        {view === 'phrases' && (
+          <PhraseBoard key="phrases" langCode={langCode} mode={mode} onBack={goBack} />
+        )}
 
-      {view === 'medical-card' && (
-        <MedicalCard langCode={langCode} onBack={goBack} />
-      )}
+        {view === 'medical-card' && (
+          <MedicalCard key="medical-card" langCode={langCode} onBack={goBack} />
+        )}
 
-      {view === 'settings' && (
-        <SettingsScreen onBack={goBack} />
-      )}
+        {view === 'settings' && (
+          <SettingsScreen key="settings" onBack={goBack} />
+        )}
+      </AnimatePresence>
     </div>
+  </div>
   );
 }

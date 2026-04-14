@@ -1,23 +1,40 @@
 import { useCallback } from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { getSettings } from '../utils/storage';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 10, scale: 0.9 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 300, damping: 24 } }
+};
 
 export default function SuggestionChips({ suggestions, onSuggestionTap, isLoading }) {
   const { speak } = useSpeechSynthesis();
   const settings = getSettings();
 
   const handleTap = useCallback((phrase) => {
-    speak(phrase, 'en-US', settings.rate, settings.volume);
+    // Note: TranslatorScreen already handles speaking, we just pass the phrase up.
     if (onSuggestionTap) onSuggestionTap(phrase);
-  }, [speak, settings, onSuggestionTap]);
+  }, [onSuggestionTap]);
 
   if (isLoading) {
     return (
       <div className="mt-4">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">AI Suggestions</p>
+        <p className="text-[10px] font-bold text-indigo-500/80 uppercase tracking-widest pl-1 mb-2 flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5" /> AI Suggestions
+        </p>
         <div className="flex gap-2 flex-wrap">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-9 w-32 bg-gray-200 rounded-full animate-pulse" />
+            <div key={i} className="h-10 w-28 glass-panel animate-pulse rounded-full border border-indigo-200/50" />
           ))}
         </div>
       </div>
@@ -27,22 +44,30 @@ export default function SuggestionChips({ suggestions, onSuggestionTap, isLoadin
   if (!suggestions || suggestions.length === 0) return null;
 
   return (
-    <div className="mt-4 animate-slide-up">
-      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-        <span>✨</span> AI Suggestions — Tap to speak
+    <div className="mt-4">
+      <p className="text-[10px] font-bold text-indigo-600/80 uppercase tracking-widest pl-1 mb-2 flex items-center gap-1.5">
+        <Sparkles className="w-3.5 h-3.5 animate-pulse" /> AI Suggestions — Tap to speak
       </p>
-      <div className="flex gap-2 flex-wrap">
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="flex gap-2.5 flex-wrap"
+      >
         {suggestions.map((phrase, i) => (
-          <button
+          <motion.button
+            variants={itemVariants}
+            whileHover={{ scale: 1.05, y: -2 }}
+            whileTap={{ scale: 0.95 }}
             key={i}
             id={`suggestion-${i}`}
             onClick={() => handleTap(phrase)}
-            className="px-4 py-2 bg-indigo-50 border border-indigo-200 text-indigo-800 font-medium text-sm rounded-full min-h-[36px] active:scale-95 hover:bg-indigo-100 transition-all duration-150 text-left"
+            className="px-5 py-2.5 bg-gradient-to-br from-indigo-50 to-white/90 border border-indigo-200/50 text-indigo-900 font-bold text-sm rounded-full min-h-[40px] transition-shadow hover:shadow-lg hover:shadow-indigo-500/10 text-left shadow-sm backdrop-blur-sm"
           >
             {phrase}
-          </button>
+          </motion.button>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }
