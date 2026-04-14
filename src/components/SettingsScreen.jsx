@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { LANGUAGES } from '../data/languages';
-import { getSettings, saveSettings, getGeminiKey, saveGeminiKey, clearAllData } from '../utils/storage';
+import { getSettings, saveSettings, getGeminiKey, saveGeminiKey, clearAllData, hasCustomGeminiKey } from '../utils/storage';
 
 export default function SettingsScreen({ onBack }) {
   const [settings, setSettings] = useState(() => getSettings());
-  const [geminiKey, setGeminiKey] = useState(() => getGeminiKey());
+  // Only show the key in the input if it's a custom user key.
+  const [geminiKey, setGeminiKey] = useState(() => hasCustomGeminiKey() ? getGeminiKey() : '');
   const [showKey, setShowKey] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
@@ -29,6 +30,13 @@ export default function SettingsScreen({ onBack }) {
     setSavedMsg('All data cleared');
     setTimeout(() => setSavedMsg(''), 3000);
   };
+
+  // Determine current key status
+  const keyStatus = hasCustomGeminiKey() 
+    ? { text: '✓ Using your custom API key', color: 'text-green-600' }
+    : getGeminiKey() 
+      ? { text: '✓ Using default app key', color: 'text-blue-600' }
+      : null;
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -70,7 +78,7 @@ export default function SettingsScreen({ onBack }) {
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-blue-600 underline">
               aistudio.google.com
             </a>
-            . Key stored on device only.
+            . Leave blank to use the app's default key.
           </p>
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -79,7 +87,7 @@ export default function SettingsScreen({ onBack }) {
                 type={showKey ? 'text' : 'password'}
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="Paste your API key here"
+                placeholder="Paste your API key here (Optional)"
                 className="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 text-sm font-mono text-gray-900 focus:outline-none focus:ring-4 focus:ring-blue-300 focus:border-blue-500 pr-10"
               />
               <button
@@ -98,7 +106,7 @@ export default function SettingsScreen({ onBack }) {
               {savedMsg === 'Saved ✓' ? '✓' : 'Save'}
             </button>
           </div>
-          {geminiKey && <p className="mt-2 text-xs text-green-600 font-medium">✓ API key is set — AI suggestions enabled</p>}
+          {keyStatus && <p className={`mt-2 text-xs font-medium ${keyStatus.color}`}>{keyStatus.text}</p>}
         </div>
 
         {/* Speech Controls */}

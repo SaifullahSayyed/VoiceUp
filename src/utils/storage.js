@@ -34,12 +34,27 @@ export const saveSettings = (s) => {
   localStorage.setItem(KEYS.SETTINGS, JSON.stringify(s));
 };
 
+// The default key comes from the Vite build-time env var VITE_GEMINI_API_KEY.
+// Users can override it with their own key stored in localStorage.
+// Neither key is committed to git — the env var is set on Vercel's dashboard.
+const DEFAULT_GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
+
 export const getGeminiKey = () => {
-  return localStorage.getItem(KEYS.GEMINI_KEY) || '';
+  // User's own key takes priority; fall back to the shared default
+  return localStorage.getItem(KEYS.GEMINI_KEY) || DEFAULT_GEMINI_KEY;
+};
+
+export const hasCustomGeminiKey = () => {
+  return Boolean(localStorage.getItem(KEYS.GEMINI_KEY));
 };
 
 export const saveGeminiKey = (k) => {
-  localStorage.setItem(KEYS.GEMINI_KEY, k.trim());
+  if (k.trim()) {
+    localStorage.setItem(KEYS.GEMINI_KEY, k.trim());
+  } else {
+    // Clearing the field reverts to the shared default key
+    localStorage.removeItem(KEYS.GEMINI_KEY);
+  }
 };
 
 export const clearAllData = () => {
